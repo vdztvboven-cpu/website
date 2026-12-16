@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nieuw Project — 69gg.be</title>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --accent: #238636; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); max-width: 520px; margin: 0 auto; padding: 1.5rem 1rem; }
+    h1 { font-size: 1.4rem; margin-bottom: 1rem; }
+    label { display: block; font-size: 0.85rem; color: #8b949e; margin: 0.9rem 0 0.3rem; }
+    input, textarea { width: 100%; padding: 0.7rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 1rem; }
+    textarea { min-height: 100px; resize: vertical; }
+    button { width: 100%; margin-top: 1.25rem; padding: 0.85rem; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: 0.5; }
+    #status { margin-top: 1rem; font-size: 0.9rem; white-space: pre-line; }
+    #preview { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; margin-top: 0.6rem; display: none; }
+  </style>
+</head>
+<body>
+  <h1>+ Nieuw project op 69gg.be</h1>
+
+  <label>GitHub Token (wordt onthouden op je gsm)</label>
+  <input type="password" id="token" placeholder="github_pat_...">
+
+  <label>Projectnaam *</label>
+  <input type="text" id="title" placeholder="bv. 5-inch Volador VX5 FPV Build">
+
+  <label>Categorie / Tag</label>
+  <input type="text" id="tag" placeholder="bv. Hardware / PCB / FPV">
+
+  <label>Beschrijving *</label>
+  <textarea id="desc" placeholder="Korte uitleg over wat je gemaakt hebt..."></textarea>
+
+  <label>Foto kiezen (optioneel)</label>
+  <input type="file" id="photo" accept="image/*">
+  <img id="preview">
+
+  <label>Link naar GitHub / video (optioneel)</label>
+  <input type="url" id="link" placeholder="https://github.com/vdztvboven-cpu/...">
+
+  <button id="btn" onclick="publish()">Publiceer naar 69gg.be</button>
+  <div id="status"></div>
+
+  <script>
+    const OWNER = 'vdztvboven-cpu';
+    const REPO = 'website';
+
+    const tokenInput = document.getElementById('token');
+    tokenInput.value = localStorage.getItem('gh_token') || '';
+    tokenInput.addEventListener('change', () => localStorage.setItem('gh_token', tokenInput.value.trim()));
+
+    document.getElementById('photo').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = document.getElementById('preview');
+      img.src = URL.createObjectURL(file);
+      img.style.display = 'block';
+    });
+
+    function compressImage(file) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxW = 1400;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.82).split(',')[1]);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function ghFetch(path, token, options = {}) {
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`, {
+        ...options,
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) throw new Error(`GitHub fout (${res.status}): ${await res.text()}`);
+      return res.json();
+    }
+
+    async function publish() {
+      const token = tokenInput.value.trim();
+      const title = document.getElementById('title').value.trim();
+      const tag = document.getElementById('tag').value.trim();
+      const description = document.getElementById('desc').value.trim();
+      const link = document.getElementById('link').value.trim();
+      const photoFile = document.getElementById('photo').files[0];
+      const status = document.getElementById('status');
+      const btn = document.getElementById('btn');
+
+      if (!token || !title || !description) {
+        status.innerText = 'Vul minstens je GitHub Token, projectnaam en beschrijving in.';
+        return;
+      }
+
+      localStorage.setItem('gh_token', token);
+      btn.disabled = true;
+
+      try {
+        let imagePath = '';
+        if (photoFile) {
+          status.innerText = '1/3 Foto verkleinen en uploaden...';
+          const base64Img = await compressImage(photoFile);
+          const safeName = Date.now() + '-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.jpg';
+          imagePath = `images/${safeName}`;
+          await ghFetch(imagePath, token, {
+            method: 'PUT',
+            body: JSON.stringify({ message: `Add image ${safeName}`, content: base64Img })
+          });
+        }
+
+        status.innerText = '2/3 Huidige projects.json ophalen...';
+        const fileData = await ghFetch('projects.json', token);
+        const currentJson = JSON.parse(decodeURIComponent(escape(atob(fileData.content))));
+
+        const newProject = {
+          title,
+          date: new Date().toISOString().slice(0, 10),
+          tag,
+          description,
+          image: imagePath,
+          link
+        };
+        currentJson.unshift(newProject);
+
+        status.innerText = '3/3 Project opslaan...';
+        const updatedBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(currentJson, null, 2))));
+        await ghFetch('projects.json', token, {
+          method: 'PUT',
+          body: JSON.stringify({
+            message: `Add project: ${title}`,
+            content: updatedBase64,
+            sha: fileData.sha
+          })
+        });
+
+        status.innerText = 'Klaar! Binnen ~30 seconden staat je project live op 69gg.be.';
+        document.getElementById('title').value = '';
+        document.getElementById('desc').value = '';
+        document.getElementById('link').value = '';
+        document.getElementById('photo').value = '';
+        document.getElementById('preview').style.display = 'none';
+      } catch (err) {
+        status.innerText = 'Fout: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
