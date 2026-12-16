@@ -1,41 +1,60 @@
-<!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <title>My test page</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-  </head>
-  <body>
-    <!-- Please DO NOT edit this content, even to practice editing on GitHub. -->
-    <h1>Mozilla is cool</h1>
-    <img
-      src="images/firefox-icon.png"
-      alt="The Firefox logo: a flaming fox surrounding the Earth."
-    />
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>69gg.be — Projecten</title>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--bg); color: var(--text); max-width: 860px; margin: 0 auto; padding: 2.5rem 1.25rem; line-height: 1.6; }
+    header { margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; }
+    h1 { font-size: 1.75rem; }
+    header p { color: var(--muted); margin-top: 0.35rem; font-size: 0.95rem; }
+    .grid { display: grid; gap: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .card img { width: 100%; max-height: 360px; object-fit: cover; display: block; border-bottom: 1px solid var(--border); }
+    .content { padding: 1.25rem; }
+    .top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
+    h2 { font-size: 1.2rem; }
+    .tag { font-size: 0.75rem; color: var(--accent); border: 1px solid var(--border); padding: 0.15rem 0.55rem; border-radius: 999px; }
+    .date { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+    .desc { color: var(--muted); font-size: 0.95rem; margin-top: 0.75rem; white-space: pre-line; }
+    a { color: var(--accent); text-decoration: none; display: inline-block; margin-top: 0.9rem; font-size: 0.9rem; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>69gg.be</h1>
+    <p>Hardware, custom PCB's, firmware &amp; builds.</p>
+  </header>
 
-    <p>At Mozilla, we’re a global community of</p>
+  <main class="grid" id="projects">Projecten laden...</main>
 
-    <ul>
-      <!-- changed to list in the tutorial -->
-      <li>technologists</li>
-      <li>thinkers</li>
-      <li>builders</li>
-    </ul>
-
-    <p>
-      working together to keep the Internet alive and accessible, so people
-      worldwide can be informed contributors and creators of the Web. We believe
-      this act of human collaboration across an open platform is essential to
-      individual growth and our collective future.
-    </p>
-
-    <p>
-      Read the
-      <a href="https://www.mozilla.org/en-US/about/manifesto/"
-        >Mozilla Manifesto</a
-      >
-      to learn even more about the values and principles that guide the pursuit
-      of our mission.
-    </p>
-  </body>
+  <script>
+    fetch('projects.json?t=' + Date.now())
+      .then(r => r.json())
+      .then(list => {
+        const container = document.getElementById('projects');
+        container.innerHTML = list.map(p => `
+          <article class="card">
+            ${p.image ? `<img src="${p.image}" alt="${p.title}" loading="lazy">` : ''}
+            <div class="content">
+              <div class="top">
+                <h2>${p.title}</h2>
+                ${p.tag ? `<span class="tag">${p.tag}</span>` : ''}
+              </div>
+              <div class="date">${p.date || ''}</div>
+              <p class="desc">${p.description}</p>
+              ${p.link ? `<a href="${p.link}" target="_blank">Bekijk project →</a>` : ''}
+            </div>
+          </article>
+        `).join('');
+      })
+      .catch(() => {
+        document.getElementById('projects').innerText = 'Kon projects.json nog niet laden.';
+      });
+  </script>
+</body>
 </html>
