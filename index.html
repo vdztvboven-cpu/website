@@ -490,7 +490,7 @@
             </a>
           </li>
           <li>
-            <a href="/admin">
+            <a href="/admin.html">
               + Project toevoegen
             </a>
           </li>
@@ -554,7 +554,7 @@
         </section>
 
         <footer>
-          Gebouwd op <a href="https://69gg.be">69gg.be</a> · Gehost via GitHub Pages · <a href="/admin">Beheer</a>
+          Gebouwd op <a href="https://69gg.be">69gg.be</a> · Gehost via GitHub Pages · <a href="/admin.html">Beheer</a>
         </footer>
       </main>
     </div>
@@ -594,7 +594,7 @@
       .then(list => {
         const container = document.getElementById('projects-container');
         if (!list.length) {
-          container.innerHTML = '<p>Nog geen projecten toegevoegd. Gebruik <a href="/admin" style="color:var(--accent)">/admin</a> om je eerste project te plaatsen.</p>';
+          container.innerHTML = '<p>Nog geen projecten toegevoegd. Gebruik <a href="/admin.html" style="color:var(--accent)">/admin.html</a> om je eerste project te plaatsen.</p>';
           return;
         }
 
@@ -623,7 +623,7 @@
       })
       .catch(() => {
         document.getElementById('projects-container').innerHTML =
-          '<p>Kon <code>projects.json</code> nog niet vinden. Maak het bestand aan in je repository of voeg een project toe via <a href="/admin" style="color:var(--accent)">/admin</a>.</p>';
+          '<p>Kon <code>projects.json</code> nog niet vinden. Maak het bestand aan in je repository of voeg een project toe via <a href="/admin.html" style="color:var(--accent)">/admin.html</a>.</p>';
       });
   </script>
 </body>
