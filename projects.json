@@ -1,5 +1,13 @@
 [
   {
+    "title": "website",
+    "date": "2026-12-16",
+    "tag": "software",
+    "description": "this is the test project on my website",
+    "image": "images/1797432656973-website.jpg",
+    "link": ""
+  },
+  {
     "title": "DuckyCH552",
     "date": "2026-12-16",
     "tag": "Firmware & Python",
