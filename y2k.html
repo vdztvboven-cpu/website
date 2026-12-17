@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Photo Bend Lab</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: #f5f5f5;
+      --panel-2: #eaeaea;
+      --border: #cccccc;
+      --text: #111111;
+      --muted: #555555;
+      --btn-bg: #111111;
+      --btn-fg: #ffffff;
+    }
+
+    body.dark {
+      --bg: #0a0a0a;
+      --panel: #141414;
+      --panel-2: #1e1e1e;
+      --border: #333333;
+      --text: #f2f2f2;
+      --muted: #999999;
+      --btn-bg: #f2f2f2;
+      --btn-fg: #0a0a0a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      min-height: 100vh;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .controls {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      max-height: 100vh;
+      overflow-y: auto;
+    }
+
+    .top-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.25rem;
+      margin-top: 0.2rem;
+    }
+
+    .rand-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.68rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+    }
+
+    .label-left {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .val {
+      font-weight: 700;
+    }
+
+    .desc {
+      font-size: 0.68rem;
+      line-height: 1.32;
+      color: var(--muted);
+    }
+
+    input[type="file"],
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.5rem;
+      font-family: inherit;
+      font-size: 0.76rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+      accent-color: var(--text);
+    }
+
+    input[type="checkbox"] {
+      cursor: pointer;
+      accent-color: var(--text);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+
+    button {
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+      border: 1px solid var(--btn-bg);
+      padding: 0.55rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    button.outline {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .preview {
+      background: var(--bg);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+    }
+
+    .empty {
+      border: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      max-width: 420px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    #outCanvas {
+      max-width: 100%;
+      max-height: 90vh;
+      height: auto;
+      display: none;
+      border: 1px solid var(--border);
+    }
+
+    .meta {
+      margin-top: 0.6rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="controls">
+      <div class="top-bar">
+        <button type="button" class="outline" id="themeBtn">Theme: White</button>
+        <button type="button" id="randomBtn" disabled>Randomize</button>
+        <button type="button" class="outline" id="resetBtn" disabled>Reset</button>
+      </div>
+
+      <div class="group">
+        <label for="fileInput" class="label-row"><span>Image File (PNG / JPG / WEBP)</span></label>
+        <input type="file" id="fileInput" accept="image/*">
+        <p class="desc">Processed locally in your browser. Sliders render fast in preview and export at full resolution.</p>
+      </div>
+
+      <!-- SECTION 1: TONE & B&W -->
+      <div class="sec-head">
+        <span>01 // B&amp;W &amp; Posterize</span>
+        <label class="rand-toggle"><input type="checkbox" class="sec-rand" data-sec="s1" checked> Rand</label>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s1" data-fx="bwMode" checked> Color / B&amp;W Mode</span>
+        </div>
+        <select id="bwMode">
+          <option value="color">Full Color</option>
+          <option value="grayscale">Grayscale</option>
+          <option value="threshold">Hard B&amp;W Threshold</option>
+        </select>
+        <p class="desc">Full Color keeps RGB, Grayscale removes hue, and Hard B&amp;W forces pure black or white.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s1" data-fx="bwSens" checked> B&amp;W Sensitivity</span>
+          <span class="val" id="v_bwSens">128</span>
+        </div>
+        <input type="range" id="bwSens" min="0" max="255" value="128">
+        <p class="desc">Threshold cutoff (0–255) for Hard B&amp;W: lower = more white, higher = more black.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s1" data-fx="poster" checked> Posterize Levels</span>
+          <span class="val" id="v_poster">0</span>
+        </div>
+        <input type="range" id="poster" min="0" max="16" value="0">
+        <p class="desc">Steps smooth shading into flat bands per channel (0 = off, 2 = harsh poster, 4–10 = print).</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s1" data-fx="gamma" checked> Gamma</span>
+          <span class="val" id="v_gamma">1.00</span>
+        </div>
+        <input type="range" id="gamma" min="0.25" max="3" step="0.05" value="1">
+        <p class="desc">Curves midtones before posterize or threshold (&lt;1 brightens shadows, &gt;1 darkens).</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s1" data-fx="solar" checked> Solarize Fold</span>
+          <span class="val" id="v_solar">255</span>
+        </div>
+        <input type="range" id="solar" min="40" max="255" value="255">
+        <p class="desc">Folds pixels above this brightness back down (255 = off) for inverted highlights.</p>
+      </div>
+
+      <!-- SECTION 2: GEOMETRY & SYNC -->
+      <div class="sec-head">
+        <span>02 // Sync &amp; Geometry</span>
+        <label class="rand-toggle"><input type="checkbox" class="sec-rand" data-sec="s2" checked> Rand</label>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s2" data-fx="slice" checked> Slice Shift</span>
+          <span class="val" id="v_slice">15</span>
+        </div>
+        <input type="range" id="slice" min="0" max="100" value="15">
+        <p class="desc">Shifts random horizontal line strips left/right like horizontal sync jitter.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s2" data-fx="vhold" checked> Vertical Roll</span>
+          <span class="val" id="v_vhold">0%</span>
+        </div>
+        <input type="range" id="vhold" min="0" max="100" value="0">
+        <p class="desc">Wraps the image vertically like a rolling CRT vertical hold.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s2" data-fx="waveAmp" checked> Wave Warp</span>
+          <span class="val" id="v_waveAmp">0px</span>
+        </div>
+        <input type="range" id="waveAmp" min="0" max="45" value="0">
+        <p class="desc">Bends horizontal lines in a sine wave like an analog oscillator into scan timing.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s2" data-fx="waveFreq" checked> Wave Frequency</span>
+          <span class="val" id="v_waveFreq">4</span>
+        </div>
+        <input type="range" id="waveFreq" min="1" max="25" value="4">
+        <p class="desc">Number of sine waves stacked from top to bottom when Wave Warp is active.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s2" data-fx="smear" checked> Block Smear</span>
+          <span class="val" id="v_smear">0</span>
+        </div>
+        <input type="range" id="smear" min="0" max="60" value="0">
+        <p class="desc">Copies rectangular blocks to nearby positions like a glitched frame buffer.</p>
+      </div>
+
+      <!-- SECTION 3: CHANNELS, EDGES & DOTS -->
+      <div class="sec-head">
+        <span>03 // Channels, Edges &amp; Dots</span>
+        <label class="rand-toggle"><input type="checkbox" class="sec-rand" data-sec="s3" checked> Rand</label>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s3" data-fx="rgb" checked> RGB Split</span>
+          <span class="val" id="v_rgb">6px</span>
+        </div>
+        <input type="range" id="rgb" min="0" max="50" value="6">
+        <p class="desc">Offsets Red and Blue channels horizontally for classic RGB fringe/misalignment.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s3" data-fx="swap" checked> Channel Swap</span>
+        </div>
+        <select id="swap">
+          <option value="RGB">RGB</option>
+          <option value="RBG">RBG</option>
+          <option value="GRB">GRB</option>
+          <option value="BRG">BRG</option>
+          <option value="GBR">GBR</option>
+          <option value="BGR">BGR</option>
+        </select>
+        <p class="desc">Swaps or rotates Red, Green, and Blue channels.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s3" data-fx="crush" checked> Bit-Crush</span>
+          <span class="val" id="v_crush">0</span>
+        </div>
+        <input type="range" id="crush" min="0" max="7" value="0">
+        <p class="desc">Truncates low bits (0–7) for harsh lo-fi DAC / toy-camera color steps.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s3" data-fx="sort" checked> Pixel Sort</span>
+          <span class="val" id="v_sort">0</span>
+        </div>
+        <input type="range" id="sort" min="0" max="255" value="0">
+        <p class="desc">Sorts bright pixel spans per row (0 = off) for horizontal light streaks.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s3" data-fx="edge" checked> Edge Detect</span>
+          <span class="val" id="v_edge">0%</span>
+        </div>
+        <input type="range" id="edge" min="0" max="100" value="0">
+        <p class="desc">Blends Sobel edge outlines over the image.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s3" data-fx="dots" checked> Dot Grid</span>
+          <span class="val" id="v_dots">0px</span>
+        </div>
+        <input type="range" id="dots" min="0" max="16" value="0">
+        <p class="desc">Renders brightness as halftone dots (0 = off, 4–12px = dot spacing).</p>
+      </div>
+
+      <!-- SECTION 4: NOISE, SCANLINES & DATABEND -->
+      <div class="sec-head">
+        <span>04 // Noise &amp; Databend</span>
+        <label class="rand-toggle"><input type="checkbox" class="sec-rand" data-sec="s4" checked> Rand</label>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s4" data-fx="noise" checked> Noise</span>
+          <span class="val" id="v_noise">10</span>
+        </div>
+        <input type="range" id="noise" min="0" max="100" value="10">
+        <p class="desc">Adds random pixel noise across channels.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s4" data-fx="scan" checked> Scanlines</span>
+          <span class="val" id="v_scan">10%</span>
+        </div>
+        <input type="range" id="scan" min="0" max="100" value="10">
+        <p class="desc">Darkens every third horizontal line.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s4" data-fx="corrupt" checked> JPEG Byte Corrupt</span>
+          <span class="val" id="v_corrupt">0</span>
+        </div>
+        <input type="range" id="corrupt" min="0" max="40" value="0">
+        <p class="desc">Corrupts raw bytes inside an encoded JPEG stream for chaotic databends.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s4" data-fx="span" checked> Byte Burst</span>
+          <span class="val" id="v_span">1</span>
+        </div>
+        <input type="range" id="span" min="1" max="8" value="1">
+        <p class="desc">Number of consecutive bytes overwritten per JPEG corruption point.</p>
+      </div>
+
+      <div class="group">
+        <div class="label-row">
+          <span class="label-left"><input type="checkbox" class="fx-rand s4" data-fx="seed" checked> Seed</span>
+          <span class="val" id="v_seed">42</span>
+        </div>
+        <input type="range" id="seed" min="1" max="999" value="42">
+        <p class="desc">Random seed controlling slice positions, smears, noise, and byte corrupts.</p>
+      </div>
+
+      <button type="button" id="exportBtn" disabled>Export Full-Res PNG</button>
+    </aside>
+
+    <main class="preview">
+      <div class="empty" id="emptyBox">
+        Upload an image to start. Uncheck "Rand" on any control or section header to keep it locked during Randomize.
+      </div>
+      <canvas id="outCanvas"></canvas>
+      <div class="meta" id="metaText"></div>
+    </main>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const ids = [
+      'bwMode', 'bwSens', 'poster', 'gamma', 'solar',
+      'slice', 'vhold', 'waveAmp', 'waveFreq', 'smear',
+      'rgb', 'swap', 'crush', 'sort', 'edge', 'dots',
+      'noise', 'scan', 'corrupt', 'span', 'seed'
+    ];
+
+    let sourceImg = null;
+    let rafId = null;
+
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function posterizeVal(v, levels) {
+      if (levels < 2) return v;
+      const step = 255 / (levels - 1);
+      return Math.max(0, Math.min(255, Math.round(v / step) * step));
+    }
+
+    function syncLabels() {
+      $('v_bwSens').textContent = $('bwSens').value;
+      $('v_poster').textContent = $('poster').value === '0' ? '0 (Off)' : $('poster').value;
+      $('v_gamma').textContent = parseFloat($('gamma').value).toFixed(2);
+      $('v_solar').textContent = $('solar').value;
+      $('v_slice').textContent = $('slice').value;
+      $('v_vhold').textContent = $('vhold').value + '%';
+      $('v_waveAmp').textContent = $('waveAmp').value + 'px';
+      $('v_waveFreq').textContent = $('waveFreq').value;
+      $('v_smear').textContent = $('smear').value;
+      $('v_rgb').textContent = $('rgb').value + 'px';
+      $('v_crush').textContent = $('crush').value;
+      $('v_sort').textContent = $('sort').value;
+      $('v_edge').textContent = $('edge').value + '%';
+      $('v_dots').textContent = $('dots').value === '0' ? '0px (Off)' : $('dots').value + 'px';
+      $('v_noise').textContent = $('noise').value;
+      $('v_scan').textContent = $('scan').value + '%';
+      $('v_corrupt').textContent = $('corrupt').value;
+      $('v_span').textContent = $('span').value;
+      $('v_seed').textContent = $('seed').value;
+    }
+
+    function runPixels(ctx, w, h, rand, scaleFactor) {
+      const mode = $('bwMode').value;
+      const bwSens = parseInt($('bwSens').value, 10);
+      const poster = parseInt($('poster').value, 10);
+      const gamma = parseFloat($('gamma').value);
+      const solar = parseInt($('solar').value, 10);
+      const slice = parseInt($('slice').value, 10);
+      const vhold = parseInt($('vhold').value, 10);
+      const waveAmp = parseInt($('waveAmp').value, 10) * scaleFactor;
+      const waveFreq = parseInt($('waveFreq').value, 10);
+      const smear = parseInt($('smear').value, 10);
+      const rgbSplit = Math.round(parseInt($('rgb').value, 10) * scaleFactor);
+      const swap = $('swap').value;
+      const crush = parseInt($('crush').value, 10);
+      const sortThresh = parseInt($('sort').value, 10);
+      const edgePct = parseInt($('edge').value, 10);
+      const dots = Math.max(0, Math.round(parseInt($('dots').value, 10) * scaleFactor));
+      const noise = parseInt($('noise').value, 10);
+      const scan = parseInt($('scan').value, 10);
+
+      const img = ctx.getImageData(0, 0, w, h);
+      const d = img.data;
+
+      const mask = crush > 0 ? (0xff << crush) & 0xff : 0xff;
+      const map = { R: 0, G: 1, B: 2 };
+      const i0 = map[swap[0]];
+      const i1 = map[swap[1]];
+      const i2 = map[swap[2]];
+      const invGamma = 1 / gamma;
+      const useGamma = Math.abs(gamma - 1) >= 0.01;
+
+      for (let i = 0; i < d.length; i += 4) {
+        let r = d[i + i0];
+        let g = d[i + i1];
+        let b = d[i + i2];
+
+        if (noise > 0) {
+          const n = (rand() - 0.5) * noise * 2.2;
+          r += n;
+          g += n;
+          b += n;
+        }
+
+        if (useGamma) {
+          r = Math.pow(Math.max(0, Math.min(1, r / 255)), invGamma) * 255;
+          g = Math.pow(Math.max(0, Math.min(1, g / 255)), invGamma) * 255;
+          b = Math.pow(Math.max(0, Math.min(1, b / 255)), invGamma) * 255;
+        }
+
+        if (solar < 255) {
+          if (r > solar) r = 2 * solar - r;
+          if (g > solar) g = 2 * solar - g;
+          if (b > solar) b = 2 * solar - b;
+        }
+
+        if (poster >= 2) {
+          r = posterizeVal(r, poster);
+          g = posterizeVal(g, poster);
+          b = posterizeVal(b, poster);
+        }
+
+        r = Math.max(0, Math.min(255, r)) & mask;
+        g = Math.max(0, Math.min(255, g)) & mask;
+        b = Math.max(0, Math.min(255, b)) & mask;
+
+        if (mode === 'grayscale') {
+          const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = g = b = gray;
+        } else if (mode === 'threshold') {
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const bw = lum >= bwSens ? 255 : 0;
+          r = g = b = bw;
+        }
+
+        d[i] = r;
+        d[i + 1] = g;
+        d[i + 2] = b;
+      }
+
+      if (edgePct > 0) {
+        const src = new Uint8ClampedArray(d);
+        const mix = edgePct / 100;
+        const lumAt = (x, y) => {
+          const cx = Math.max(0, Math.min(w - 1, x));
+          const cy = Math.max(0, Math.min(h - 1, y));
+          const idx = (cy * w + cx) * 4;
+          return 0.299 * src[idx] + 0.587 * src[idx + 1] + 0.114 * src[idx + 2];
+        };
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const gx =
+              -lumAt(x - 1, y - 1) + lumAt(x + 1, y - 1) -
+              2 * lumAt(x - 1, y) + 2 * lumAt(x + 1, y) -
+              lumAt(x - 1, y + 1) + lumAt(x + 1, y + 1);
+            const gy =
+              -lumAt(x - 1, y - 1) - 2 * lumAt(x, y - 1) - lumAt(x + 1, y - 1) +
+              lumAt(x - 1, y + 1) + 2 * lumAt(x, y + 1) + lumAt(x + 1, y + 1);
+            const mag = Math.min(255, Math.hypot(gx, gy));
+            const i = (y * w + x) * 4;
+            d[i] = d[i] * (1 - mix) + mag * mix;
+            d[i + 1] = d[i + 1] * (1 - mix) + mag * mix;
+            d[i + 2] = d[i + 2] * (1 - mix) + mag * mix;
+          }
+        }
+      }
+
+      if (sortThresh > 0) {
+        for (let y = 0; y < h; y++) {
+          const rowStart = y * w * 4;
+          let x = 0;
+          while (x < w) {
+            const idx = rowStart + x * 4;
+            const lum = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
+            if (lum > sortThresh) {
+              const startX = x;
+              const span = [];
+              while (x < w) {
+                const ci = rowStart + x * 4;
+                const cl = 0.299 * d[ci] + 0.587 * d[ci + 1] + 0.114 * d[ci + 2];
+                if (cl <= sortThresh) break;
+                span.push([d[ci], d[ci + 1], d[ci + 2], cl]);
+                x++;
+              }
+              if (span.length > 2) {
+                span.sort((a, b) => a[3] - b[3]);
+                for (let k = 0; k < span.length; k++) {
+                  const wi = rowStart + (startX + k) * 4;
+                  d[wi] = span[k][0];
+                  d[wi + 1] = span[k][1];
+                  d[wi + 2] = span[k][2];
+                }
+              }
+            } else {
+              x++;
+            }
+          }
+        }
+      }
+
+      if (rgbSplit > 0) {
+        const src = new Uint8ClampedArray(d);
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const rx = Math.min(w - 1, Math.max(0, x + rgbSplit));
+            const bx = Math.min(w - 1, Math.max(0, x - rgbSplit));
+            d[i] = src[(y * w + rx) * 4];
+            d[i + 2] = src[(y * w + bx) * 4 + 2];
+          }
+        }
+      }
+
+      ctx.putImageData(img, 0, 0);
+
+      if (vhold > 0) {
+        const rollY = Math.floor((vhold / 100) * h);
+        const snap = document.createElement('canvas');
+        snap.width = w;
+        snap.height = h;
+        snap.getContext('2d').drawImage(ctx.canvas, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(snap, 0, rollY);
+        ctx.drawImage(snap, 0, rollY - h);
+      }
+
+      if (waveAmp > 0) {
+        const snap = document.createElement('canvas');
+        snap.width = w;
+        snap.height = h;
+        snap.getContext('2d').drawImage(ctx.canvas, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        for (let y = 0; y < h; y++) {
+          const offset = Math.sin((y / h) * Math.PI * 2 * waveFreq) * waveAmp;
+          ctx.drawImage(snap, 0, y, w, 1, offset, y, w, 1);
+        }
+      }
+
+      if (smear > 0) {
+        const count = Math.floor(smear / 2) + 2;
+        for (let b = 0; b < count; b++) {
+          const bw = Math.floor(rand() * Math.max(10, w * 0.25)) + 6;
+          const bh = Math.floor(rand() * Math.max(8, h * 0.14)) + 4;
+          const sx = Math.floor(rand() * Math.max(1, w - bw));
+          const sy = Math.floor(rand() * Math.max(1, h - bh));
+          const dx = Math.floor(rand() * Math.max(1, w - bw));
+          const dy = Math.floor(rand() * Math.max(1, h - bh));
+          ctx.drawImage(ctx.canvas, sx, sy, bw, bh, dx, dy, bw, bh);
+        }
+      }
+
+      if (slice > 0) {
+        const count = Math.floor(slice / 2) + 2;
+        for (let s = 0; s < count; s++) {
+          const sy = Math.floor(rand() * h);
+          const sh = Math.floor(rand() * Math.max(2, h * 0.08)) + 1;
+          const dx = Math.floor((rand() - 0.5) * slice * 2.5 * scaleFactor);
+          ctx.drawImage(ctx.canvas, 0, sy, w, sh, dx, sy, w, sh);
+        }
+      }
+
+      if (dots >= 3) {
+        const snap = document.createElement('canvas');
+        snap.width = w;
+        snap.height = h;
+        snap.getContext('2d').drawImage(ctx.canvas, 0, 0);
+        const sData = snap.getContext('2d').getImageData(0, 0, w, h).data;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, w, h);
+
+        for (let y = 0; y < h; y += dots) {
+          for (let x = 0; x < w; x += dots) {
+            const cx = Math.min(w - 1, x + Math.floor(dots / 2));
+            const cy = Math.min(h - 1, y + Math.floor(dots / 2));
+            const idx = (cy * w + cx) * 4;
+            const r = sData[idx], g = sData[idx + 1], b = sData[idx + 2];
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            const radius = lum * (dots * 0.55);
+            if (radius > 0.3) {
+              ctx.fillStyle = mode === 'threshold' ? '#ffffff' : `rgb(${r},${g},${b})`;
+              ctx.beginPath();
+              ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      if (scan > 0) {
+        ctx.fillStyle = `rgba(0,0,0,${(scan / 100) * 0.55})`;
+        for (let y = 0; y < h; y += 3) {
+          ctx.fillRect(0, y, w, 1);
+        }
+      }
+    }
+
+    function applyJpegBytes(canvas, count, span, rand) {
+      return new Promise((resolve) => {
+        if (count <= 0) return resolve(canvas);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        const comma = dataUrl.indexOf(',') + 1;
+        const header = dataUrl.slice(0, comma);
+        const bin = atob(dataUrl.slice(comma));
+        const len = bin.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+
+        const start = Math.min(len - 12, 120);
+        for (let c = 0; c < count; c++) {
+          const pos = start + Math.floor(rand() * (len - start - span - 2));
+          for (let k = 0; k < span; k++) {
+            bytes[pos + k] = Math.floor(rand() * 256);
+          }
+        }
+
+        let out = '';
+        for (let i = 0; i < len; i++) out += String.fromCharCode(bytes[i]);
+        const img = new Image();
+        img.onload = () => {
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas);
+        };
+        img.onerror = () => resolve(canvas);
+        img.src = header + btoa(out);
+      });
+    }
+
+    async function renderCanvas(targetCanvas, maxDim) {
+      if (!sourceImg) return;
+      const longest = Math.max(sourceImg.width, sourceImg.height);
+      const scale = maxDim && longest > maxDim ? maxDim / longest : 1;
+      const w = Math.max(1, Math.round(sourceImg.width * scale));
+      const h = Math.max(1, Math.round(sourceImg.height * scale));
+
+      targetCanvas.width = w;
+      targetCanvas.height = h;
+      const ctx = targetCanvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(sourceImg, 0, 0, w, h);
+
+      const rand = mulberry32(parseInt($('seed').value, 10));
+      runPixels(ctx, w, h, rand, scale);
+
+      const corrupt = parseInt($('corrupt').value, 10);
+      const span = parseInt($('span').value, 10);
+      if (corrupt > 0) {
+        await applyJpegBytes(targetCanvas, corrupt, span, rand);
+      }
+
+      $('metaText').textContent = `${w} x ${h}px | Seed #${$('seed').value}`;
+    }
+
+    function schedulePreview() {
+      syncLabels();
+      if (!sourceImg) return;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        renderCanvas($('outCanvas'), 750);
+      });
+    }
+
+    $('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          sourceImg = img;
+          $('emptyBox').style.display = 'none';
+          $('outCanvas').style.display = 'block';
+          $('randomBtn').disabled = false;
+          $('resetBtn').disabled = false;
+          $('exportBtn').disabled = false;
+          schedulePreview();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Section master toggles for Randomize
+    document.querySelectorAll('.sec-rand').forEach((secCb) => {
+      secCb.addEventListener('change', () => {
+        const cls = secCb.dataset.sec;
+        document.querySelectorAll(`.fx-rand.${cls}`).forEach((cb) => {
+          cb.checked = secCb.checked;
+        });
+      });
+    });
+
+    function canRand(fxName) {
+      const cb = document.querySelector(`.fx-rand[data-fx="${fxName}"]`);
+      return cb ? cb.checked : true;
+    }
+
+    $('randomBtn').addEventListener('click', () => {
+      const r = (min, max) => Math.floor(min + Math.random() * (max - min + 1));
+      if (canRand('bwMode')) $('bwMode').value = ['color', 'grayscale', 'threshold'][r(0, 2)];
+      if (canRand('bwSens')) $('bwSens').value = r(60, 195);
+      if (canRand('poster')) $('poster').value = Math.random() > 0.45 ? r(2, 10) : 0;
+      if (canRand('gamma')) $('gamma').value = (0.65 + Math.random() * 1.35).toFixed(2);
+      if (canRand('solar')) $('solar').value = Math.random() > 0.65 ? r(90, 220) : 255;
+      if (canRand('slice')) $('slice').value = r(0, 80);
+      if (canRand('vhold')) $('vhold').value = Math.random() > 0.7 ? r(1, 99) : 0;
+      if (canRand('waveAmp')) $('waveAmp').value = Math.random() > 0.6 ? r(2, 25) : 0;
+      if (canRand('waveFreq')) $('waveFreq').value = r(1, 14);
+      if (canRand('smear')) $('smear').value = Math.random() > 0.6 ? r(2, 30) : 0;
+      if (canRand('rgb')) $('rgb').value = r(0, 28);
+      if (canRand('swap')) $('swap').value = ['RGB', 'RBG', 'GRB', 'BRG', 'GBR', 'BGR'][r(0, 5)];
+      if (canRand('crush')) $('crush').value = Math.random() > 0.55 ? r(1, 5) : 0;
+      if (canRand('sort')) $('sort').value = Math.random() > 0.55 ? r(60, 200) : 0;
+      if (canRand('edge')) $('edge').value = Math.random() > 0.7 ? r(10, 75) : 0;
+      if (canRand('dots')) $('dots').value = Math.random() > 0.75 ? [4, 6, 8, 10][r(0, 3)] : 0;
+      if (canRand('noise')) $('noise').value = r(0, 45);
+      if (canRand('scan')) $('scan').value = r(0, 45);
+      if (canRand('corrupt')) $('corrupt').value = Math.random() > 0.55 ? r(1, 12) : 0;
+      if (canRand('span')) $('span').value = r(1, 4);
+      if (canRand('seed')) $('seed').value = r(1, 999);
+      schedulePreview();
+    });
+
+    $('resetBtn').addEventListener('click', () => {
+      $('bwMode').value = 'color';
+      $('bwSens').value = 128;
+      $('poster').value = 0;
+      $('gamma').value = 1;
+      $('solar').value = 255;
+      $('slice').value = 0;
+      $('vhold').value = 0;
+      $('waveAmp').value = 0;
+      $('waveFreq').value = 4;
+      $('smear').value = 0;
+      $('rgb').value = 0;
+      $('swap').value = 'RGB';
+      $('crush').value = 0;
+      $('sort').value = 0;
+      $('edge').value = 0;
+      $('dots').value = 0;
+      $('noise').value = 0;
+      $('scan').value = 0;
+      $('corrupt').value = 0;
+      $('span').value = 1;
+      $('seed').value = 42;
+      schedulePreview();
+    });
+
+    $('themeBtn').addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark');
+      $('themeBtn').textContent = isDark ? 'Theme: Black' : 'Theme: White';
+    });
+
+    $('exportBtn').addEventListener('click', async () => {
+      if (!sourceImg) return;
+      const exportCanvas = document.createElement('canvas');
+      await renderCanvas(exportCanvas, null);
+      const a = document.createElement('a');
+      a.download = `bent-seed${$('seed').value}.png`;
+      a.href = exportCanvas.toDataURL('image/png');
+      a.click();
+    });
+
+    ids.forEach((id) => {
+      $(id).addEventListener('input', schedulePreview);
+      $(id).addEventListener('change', schedulePreview);
+    });
+
+    syncLabels();
+  </script>
+</body>
+</html>
