@@ -3,18 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Random API Feed</title>
+  <title>All-in-One Random Feed</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --border: #334155;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -23,152 +13,182 @@
 
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
+      background-color: #0b0f19;
+      color: #111111;
       min-height: 100vh;
-      padding: 2rem 1rem;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    .container {
-      max-width: 1000px;
-      margin: 0 auto;
+    /* Random NASA space photo background */
+    #spaceBg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-color: #0b0f19;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+
+    #spaceBg::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 15, 25, 0.35);
+      pointer-events: none;
+    }
+
+    /* Main content box sitting on top of the space background */
+    .content {
+      position: relative;
+      z-index: 1;
+      max-width: 820px;
+      margin: 2.5rem auto;
+      padding: 2.5rem;
+      background-color: rgba(255, 255, 255, 0.94);
+      border-radius: 14px;
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.35);
     }
 
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
       gap: 1rem;
-      margin-bottom: 2rem;
+      flex-wrap: wrap;
     }
 
     h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
+      font-size: 2rem;
     }
 
     button {
-      background-color: var(--accent);
-      color: #0f172a;
+      background-color: #111111;
+      color: #ffffff;
       border: none;
-      padding: 0.7rem 1.4rem;
-      font-size: 1rem;
+      padding: 0.9rem 1.8rem;
+      font-size: 1.1rem;
       font-weight: 600;
-      border-radius: 8px;
+      border-radius: 6px;
       cursor: pointer;
-      transition: background-color 0.2s, transform 0.1s;
     }
 
     button:hover {
-      background-color: var(--accent-hover);
-    }
-
-    button:active {
-      transform: scale(0.97);
+      background-color: #333333;
     }
 
     button:disabled {
-      opacity: 0.6;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 1.25rem;
+    .item {
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid #e5e5e5;
     }
 
-    .card {
-      background-color: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
+    .item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
     }
 
-    .card h2 {
-      font-size: 0.9rem;
+    h2 {
+      font-size: 1.1rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--accent);
+      color: #666666;
+      margin-bottom: 1rem;
     }
 
-    .card p {
-      line-height: 1.5;
-      color: var(--text);
+    p {
+      font-size: 1.7rem;
+      line-height: 1.4;
     }
 
-    .card .muted {
-      color: var(--muted);
+    .delivery {
+      margin-top: 0.8rem;
+      color: #444444;
       font-style: italic;
     }
 
-    .card img {
+    .photo-frame {
+      display: inline-block;
+      background-color: #ffffff;
+      padding: 14px 14px 28px 14px;
+      border: 1px solid #dddddd;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      max-width: 100%;
+    }
+
+    .photo-frame img {
       width: 100%;
-      height: 240px;
+      max-width: 680px;
+      max-height: 520px;
       object-fit: cover;
-      border-radius: 8px;
-      background-color: #0f172a;
+      display: block;
+      border-radius: 3px;
+    }
+
+    .frame-wrap {
+      text-align: center;
     }
 
     .error {
-      color: #f87171;
-      font-size: 0.9rem;
+      color: #c00000;
+      font-size: 1.2rem;
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div id="spaceBg"></div>
+
+  <main class="content">
     <header>
-      <h1>Random API Feed</h1>
-      <button id="refreshBtn" onclick="loadAll()">↻ Refresh All</button>
+      <h1>Random Feed</h1>
+      <button id="refreshBtn" onclick="loadAll()">Refresh</button>
     </header>
 
-    <div class="grid">
-      <div class="card">
-        <h2>Programming Joke</h2>
-        <div id="progJoke">Loading...</div>
-      </div>
-
-      <div class="card">
-        <h2>Dark Joke</h2>
-        <div id="darkJoke">Loading...</div>
-      </div>
-
-      <div class="card">
-        <h2>HTTP Error Cat</h2>
-        <div id="httpCat">Loading...</div>
-      </div>
-
-      <div class="card">
-        <h2>Advice</h2>
-        <div id="advice">Loading...</div>
-      </div>
-
-      <div class="card">
-        <h2>Cat Fact</h2>
-        <div id="catfact">Loading...</div>
-      </div>
-
-      <div class="card">
-        <h2>Useless Fact</h2>
-        <div id="useless">Loading...</div>
-      </div>
-
-      <div class="card">
-        <h2>Random Dog</h2>
-        <div id="dog">Loading...</div>
-      </div>
-
-      <div class="card">
-        <h2>Random Fox</h2>
-        <div id="fox">Loading...</div>
-      </div>
+    <div class="item">
+      <h2>HTTP Error Cat</h2>
+      <div id="httpCat" class="frame-wrap">Loading...</div>
     </div>
-  </div>
+
+    <div class="item">
+      <h2>Programming Joke</h2>
+      <div id="progJoke">Loading...</div>
+    </div>
+
+    <div class="item">
+      <h2>Dark Joke</h2>
+      <div id="darkJoke">Loading...</div>
+    </div>
+
+    <div class="item">
+      <h2>Dad Joke</h2>
+      <div id="dadJoke">Loading...</div>
+    </div>
+
+    <div class="item">
+      <h2>Kanye Quote</h2>
+      <div id="kanyeQuote">Loading...</div>
+    </div>
+
+    <div class="item">
+      <h2>Useless Fact</h2>
+      <div id="uselessFact">Loading...</div>
+    </div>
+
+    <div class="item">
+      <h2>Random Dog</h2>
+      <div id="randomDog" class="frame-wrap">Loading...</div>
+    </div>
+  </main>
 
   <script>
     const HTTP_CODES = [
@@ -179,8 +199,8 @@
       508, 509, 510, 511, 521, 522, 523, 525, 599
     ];
 
-    async function fetchJson(url) {
-      const res = await fetch(url);
+    async function fetchJson(url, options = {}) {
+      const res = await fetch(url, options);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();
     }
@@ -189,8 +209,49 @@
       if (data.type === 'single') {
         el.innerHTML = `<p>${data.joke}</p>`;
       } else {
-        el.innerHTML = `<p>${data.setup}</p><p class="muted" style="margin-top:0.5rem;">${data.delivery}</p>`;
+        el.innerHTML = `<p>${data.setup}</p><p class="delivery">${data.delivery}</p>`;
       }
+    }
+
+    async function loadSpaceBackground() {
+      const bg = document.getElementById('spaceBg');
+      try {
+        const data = await fetchJson(
+          `https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY&count=1&t=${Date.now()}`
+        );
+        const item = Array.isArray(data) ? data[0] : data;
+        if (item && item.media_type === 'image' && item.url) {
+          bg.style.backgroundImage = `url("${item.hdurl || item.url}")`;
+          return;
+        }
+        throw new Error('Not an image');
+      } catch {
+        try {
+          const queries = ['nebula', 'galaxy', 'saturn', 'jupiter', 'supernova'];
+          const q = queries[Math.floor(Math.random() * queries.length)];
+          const search = await fetchJson(
+            `https://images-api.nasa.gov/search?q=${encodeURIComponent(q)}&media_type=image`
+          );
+          const items = search?.collection?.items || [];
+          const pick = items[Math.floor(Math.random() * items.length)];
+          const imgUrl = pick?.links?.[0]?.href;
+          if (imgUrl) {
+            bg.style.backgroundImage = `url("${imgUrl}")`;
+          }
+        } catch {
+          // Keep solid dark background if offline
+        }
+      }
+    }
+
+    async function loadHttpCat() {
+      const el = document.getElementById('httpCat');
+      const code = HTTP_CODES[Math.floor(Math.random() * HTTP_CODES.length)];
+      el.innerHTML = `
+        <div class="photo-frame">
+          <img src="https://http.cat/${code}.jpg" alt="HTTP ${code} Cat">
+        </div>
+      `;
     }
 
     async function loadProgJoke() {
@@ -207,48 +268,40 @@
       renderJoke(el, data);
     }
 
-    async function loadHttpCat() {
-      const el = document.getElementById('httpCat');
-      const code = HTTP_CODES[Math.floor(Math.random() * HTTP_CODES.length)];
-      el.innerHTML = `
-        <img src="https://http.cat/${code}.jpg" alt="HTTP ${code} Cat">
-        <p class="muted" style="margin-top:0.5rem;">Status Code: ${code}</p>
-      `;
+    async function loadDadJoke() {
+      const el = document.getElementById('dadJoke');
+      el.textContent = 'Loading...';
+      const data = await fetchJson(`https://icanhazdadjoke.com/?t=${Date.now()}`, {
+        headers: { Accept: 'application/json' }
+      });
+      el.innerHTML = `<p>${data.joke}</p>`;
     }
 
-    async function loadAdvice() {
-      const el = document.getElementById('advice');
+    async function loadKanyeQuote() {
+      const el = document.getElementById('kanyeQuote');
       el.textContent = 'Loading...';
-      const data = await fetchJson(`https://api.adviceslip.com/advice?t=${Date.now()}`);
-      el.innerHTML = `<p>"${data.slip.advice}"</p>`;
-    }
-
-    async function loadCatFact() {
-      const el = document.getElementById('catfact');
-      el.textContent = 'Loading...';
-      const data = await fetchJson('https://catfact.ninja/fact');
-      el.innerHTML = `<p>${data.fact}</p>`;
+      const data = await fetchJson(`https://api.kanye.rest/?t=${Date.now()}`);
+      el.innerHTML = `<p>"${data.quote}"</p>`;
     }
 
     async function loadUselessFact() {
-      const el = document.getElementById('useless');
+      const el = document.getElementById('uselessFact');
       el.textContent = 'Loading...';
-      const data = await fetchJson(`https://uselessfacts.jsph.pl/api/v2/facts/random?language=en&t=${Date.now()}`);
+      const data = await fetchJson(
+        `https://uselessfacts.jsph.pl/api/v2/facts/random?language=en&t=${Date.now()}`
+      );
       el.innerHTML = `<p>${data.text}</p>`;
     }
 
-    async function loadDog() {
-      const el = document.getElementById('dog');
+    async function loadRandomDog() {
+      const el = document.getElementById('randomDog');
       el.textContent = 'Loading...';
       const data = await fetchJson('https://dog.ceo/api/breeds/image/random');
-      el.innerHTML = `<img src="${data.message}" alt="Random Dog">`;
-    }
-
-    async function loadFox() {
-      const el = document.getElementById('fox');
-      el.textContent = 'Loading...';
-      const data = await fetchJson('https://randomfox.ca/floof/');
-      el.innerHTML = `<img src="${data.image}" alt="Random Fox">`;
+      el.innerHTML = `
+        <div class="photo-frame">
+          <img src="${data.message}" alt="Random Dog">
+        </div>
+      `;
     }
 
     async function loadAll() {
@@ -256,22 +309,22 @@
       btn.disabled = true;
 
       const tasks = [
+        { id: 'httpCat', fn: loadHttpCat },
         { id: 'progJoke', fn: loadProgJoke },
         { id: 'darkJoke', fn: loadDarkJoke },
-        { id: 'httpCat', fn: loadHttpCat },
-        { id: 'advice', fn: loadAdvice },
-        { id: 'catfact', fn: loadCatFact },
-        { id: 'useless', fn: loadUselessFact },
-        { id: 'dog', fn: loadDog },
-        { id: 'fox', fn: loadFox }
+        { id: 'dadJoke', fn: loadDadJoke },
+        { id: 'kanyeQuote', fn: loadKanyeQuote },
+        { id: 'uselessFact', fn: loadUselessFact },
+        { id: 'randomDog', fn: loadRandomDog }
       ];
 
+      loadSpaceBackground();
       const results = await Promise.allSettled(tasks.map(t => t.fn()));
 
       results.forEach((result, i) => {
         if (result.status === 'rejected') {
           document.getElementById(tasks[i].id).innerHTML =
-            `<p class="error">Failed to load this API (${result.reason.message}).</p>`;
+            `<p class="error">Failed to load (${result.reason.message}).</p>`;
         }
       });
 
