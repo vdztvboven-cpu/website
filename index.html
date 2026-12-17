@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Random API Dashboard</title>
+  <title>Random API Feed</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -108,7 +108,7 @@
 
     .card img {
       width: 100%;
-      height: 220px;
+      height: 240px;
       object-fit: cover;
       border-radius: 8px;
       background-color: #0f172a;
@@ -124,90 +124,131 @@
   <div class="container">
     <header>
       <h1>Random API Feed</h1>
-      <button id="refreshBtn" onclick="loadAll()">↻ Refresh alles</button>
+      <button id="refreshBtn" onclick="loadAll()">↻ Refresh All</button>
     </header>
 
     <div class="grid">
       <div class="card">
-        <h2>Mop</h2>
-        <div id="joke">Laden...</div>
+        <h2>Programming Joke</h2>
+        <div id="progJoke">Loading...</div>
       </div>
 
       <div class="card">
-        <h2>Advies</h2>
-        <div id="advice">Laden...</div>
+        <h2>Dark Joke</h2>
+        <div id="darkJoke">Loading...</div>
       </div>
 
       <div class="card">
-        <h2>Kattenfeit</h2>
-        <div id="catfact">Laden...</div>
+        <h2>HTTP Error Cat</h2>
+        <div id="httpCat">Loading...</div>
       </div>
 
       <div class="card">
-        <h2>Nutteloos feit</h2>
-        <div id="useless">Laden...</div>
+        <h2>Advice</h2>
+        <div id="advice">Loading...</div>
       </div>
 
       <div class="card">
-        <h2>Willekeurige hond</h2>
-        <div id="dog">Laden...</div>
+        <h2>Cat Fact</h2>
+        <div id="catfact">Loading...</div>
       </div>
 
       <div class="card">
-        <h2>Willekeurige vos</h2>
-        <div id="fox">Laden...</div>
+        <h2>Useless Fact</h2>
+        <div id="useless">Loading...</div>
+      </div>
+
+      <div class="card">
+        <h2>Random Dog</h2>
+        <div id="dog">Loading...</div>
+      </div>
+
+      <div class="card">
+        <h2>Random Fox</h2>
+        <div id="fox">Loading...</div>
       </div>
     </div>
   </div>
 
   <script>
+    const HTTP_CODES = [
+      100, 101, 102, 103, 200, 201, 202, 203, 204, 206, 207, 300, 301, 302, 303,
+      304, 305, 307, 308, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410,
+      411, 412, 413, 414, 415, 416, 417, 418, 420, 421, 422, 423, 424, 425, 426,
+      429, 431, 444, 450, 451, 497, 498, 499, 500, 501, 502, 503, 504, 506, 507,
+      508, 509, 510, 511, 521, 522, 523, 525, 599
+    ];
+
     async function fetchJson(url) {
       const res = await fetch(url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();
     }
 
-    async function loadJoke() {
-      const el = document.getElementById('joke');
-      el.textContent = 'Laden...';
-      const data = await fetchJson('https://official-joke-api.appspot.com/random_joke');
-      el.innerHTML = `<p>${data.setup}</p><p class="muted" style="margin-top:0.5rem;">${data.punchline}</p>`;
+    function renderJoke(el, data) {
+      if (data.type === 'single') {
+        el.innerHTML = `<p>${data.joke}</p>`;
+      } else {
+        el.innerHTML = `<p>${data.setup}</p><p class="muted" style="margin-top:0.5rem;">${data.delivery}</p>`;
+      }
+    }
+
+    async function loadProgJoke() {
+      const el = document.getElementById('progJoke');
+      el.textContent = 'Loading...';
+      const data = await fetchJson(`https://v2.jokeapi.dev/joke/Programming?t=${Date.now()}`);
+      renderJoke(el, data);
+    }
+
+    async function loadDarkJoke() {
+      const el = document.getElementById('darkJoke');
+      el.textContent = 'Loading...';
+      const data = await fetchJson(`https://v2.jokeapi.dev/joke/Dark?t=${Date.now()}`);
+      renderJoke(el, data);
+    }
+
+    async function loadHttpCat() {
+      const el = document.getElementById('httpCat');
+      const code = HTTP_CODES[Math.floor(Math.random() * HTTP_CODES.length)];
+      el.innerHTML = `
+        <img src="https://http.cat/${code}.jpg" alt="HTTP ${code} Cat">
+        <p class="muted" style="margin-top:0.5rem;">Status Code: ${code}</p>
+      `;
     }
 
     async function loadAdvice() {
       const el = document.getElementById('advice');
-      el.textContent = 'Laden...';
-      // Timestamp voorkomt dat de browser hetzelfde gecachte advies teruggeeft
+      el.textContent = 'Loading...';
       const data = await fetchJson(`https://api.adviceslip.com/advice?t=${Date.now()}`);
       el.innerHTML = `<p>"${data.slip.advice}"</p>`;
     }
 
     async function loadCatFact() {
       const el = document.getElementById('catfact');
-      el.textContent = 'Laden...';
+      el.textContent = 'Loading...';
       const data = await fetchJson('https://catfact.ninja/fact');
       el.innerHTML = `<p>${data.fact}</p>`;
     }
 
     async function loadUselessFact() {
       const el = document.getElementById('useless');
-      el.textContent = 'Laden...';
+      el.textContent = 'Loading...';
       const data = await fetchJson(`https://uselessfacts.jsph.pl/api/v2/facts/random?language=en&t=${Date.now()}`);
       el.innerHTML = `<p>${data.text}</p>`;
     }
 
     async function loadDog() {
       const el = document.getElementById('dog');
-      el.textContent = 'Laden...';
+      el.textContent = 'Loading...';
       const data = await fetchJson('https://dog.ceo/api/breeds/image/random');
-      el.innerHTML = `<img src="${data.message}" alt="Willekeurige hond">`;
+      el.innerHTML = `<img src="${data.message}" alt="Random Dog">`;
     }
 
     async function loadFox() {
       const el = document.getElementById('fox');
-      el.textContent = 'Laden...';
+      el.textContent = 'Loading...';
       const data = await fetchJson('https://randomfox.ca/floof/');
-      el.innerHTML = `<img src="${data.image}" alt="Willekeurige vos">`;
+      el.innerHTML = `<img src="${data.image}" alt="Random Fox">`;
     }
 
     async function loadAll() {
@@ -215,7 +256,9 @@
       btn.disabled = true;
 
       const tasks = [
-        { id: 'joke', fn: loadJoke },
+        { id: 'progJoke', fn: loadProgJoke },
+        { id: 'darkJoke', fn: loadDarkJoke },
+        { id: 'httpCat', fn: loadHttpCat },
         { id: 'advice', fn: loadAdvice },
         { id: 'catfact', fn: loadCatFact },
         { id: 'useless', fn: loadUselessFact },
@@ -228,14 +271,13 @@
       results.forEach((result, i) => {
         if (result.status === 'rejected') {
           document.getElementById(tasks[i].id).innerHTML =
-            `<p class="error">Kon deze API niet laden (${result.reason.message}).</p>`;
+            `<p class="error">Failed to load this API (${result.reason.message}).</p>`;
         }
       });
 
       btn.disabled = false;
     }
 
-    // Meteen laden bij het openen van de pagina
     loadAll();
   </script>
 </body>
