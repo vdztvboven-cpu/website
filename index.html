@@ -1,19 +1,18 @@
 <!DOCTYPE html>
-<html lang="nl" class="scroll-smooth">
+<html lang="nl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>69gg.be — Staf | Hardware, PCB & Firmware</title>
+  <title>Random API Dashboard</title>
   <style>
     :root {
       --bg: #0f172a;
-      --bg-card: rgba(30, 41, 59, 0.45);
-      --border-card: rgba(148, 163, 184, 0.12);
-      --text-main: #e2e8f0;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --accent: #5eead4;
-      --accent-bg: rgba(45, 212, 191, 0.1);
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --border: #334155;
     }
 
     * {
@@ -23,608 +22,221 @@
     }
 
     body {
+      font-family: system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
-      color: var(--text-muted);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-      selection-background-color: var(--accent);
-      selection-color: #042f2e;
-    }
-
-    ::selection {
-      background: var(--accent);
-      color: #042f2e;
-    }
-
-    /* Subtiele cursor spotlight zoals bij bchiang7/v4 */
-    .spotlight {
-      pointer-events: none;
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      transition: background 0.15s ease;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1000px;
       margin: 0 auto;
-      padding: 0 1.5rem;
     }
 
-    @media (min-width: 1024px) {
-      .container {
-        padding: 0 3rem;
-      }
-      .layout {
-        display: flex;
-        justify-content: space-between;
-        gap: 3rem;
-      }
-    }
-
-    /* Linker vaste kolom (Header & Navigatie) */
     header {
-      padding-top: 3.5rem;
-      padding-bottom: 2rem;
-    }
-
-    @media (min-width: 1024px) {
-      header {
-        position: sticky;
-        top: 0;
-        max-height: 100vh;
-        width: 44%;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: 6rem 0;
-      }
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
     }
 
     h1 {
-      font-size: 2.5rem;
+      font-size: 1.75rem;
       font-weight: 700;
-      letter-spacing: -0.025em;
-      color: var(--text-main);
-      line-height: 1.1;
     }
 
-    @media (min-width: 640px) {
-      h1 {
-        font-size: 3rem;
-      }
-    }
-
-    .subtitle {
-      margin-top: 0.75rem;
-      font-size: 1.15rem;
-      font-weight: 500;
-      color: var(--text-main);
-    }
-
-    .tagline {
-      margin-top: 1rem;
-      max-width: 340px;
-      font-size: 0.95rem;
-      color: var(--text-muted);
-    }
-
-    /* Navigatie-tabs met uitschuivende lijn */
-    nav {
-      display: none;
-    }
-
-    @media (min-width: 1024px) {
-      nav {
-        display: block;
-        margin-top: 3.5rem;
-      }
-    }
-
-    nav ul {
-      list-style: none;
-    }
-
-    nav li + li {
-      margin-top: 0.25rem;
-    }
-
-    nav a {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.65rem 0;
-      text-decoration: none;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      transition: color 0.2s ease;
-    }
-
-    .nav-indicator {
-      display: inline-block;
-      width: 2rem;
-      height: 1px;
-      background-color: var(--text-dim);
-      margin-right: 1rem;
-      transition: width 0.2s ease, background-color 0.2s ease;
-    }
-
-    nav a:hover,
-    nav a.active {
-      color: var(--text-main);
-    }
-
-    nav a:hover .nav-indicator,
-    nav a.active .nav-indicator {
-      width: 4rem;
-      background-color: var(--text-main);
-    }
-
-    /* Mobiele tab-balk */
-    .mobile-nav {
-      display: flex;
-      gap: 1.1rem;
-      overflow-x: auto;
-      padding: 0.85rem 0;
-      margin-top: 1.5rem;
-      border-top: 1px solid var(--border-card);
-      border-bottom: 1px solid var(--border-card);
-    }
-
-    @media (min-width: 1024px) {
-      .mobile-nav {
-        display: none;
-      }
-    }
-
-    .mobile-nav a {
-      text-decoration: none;
-      font-size: 0.8rem;
+    button {
+      background-color: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      font-size: 1rem;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      white-space: nowrap;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
     }
 
-    .mobile-nav a:hover {
-      color: var(--accent);
+    button:hover {
+      background-color: var(--accent-hover);
     }
 
-    /* Links onderaan de zijbalk */
-    .socials {
-      display: flex;
-      align-items: center;
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 1.25rem;
-      margin-top: 2rem;
-      list-style: none;
-    }
-
-    .socials a {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 0.88rem;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      transition: color 0.2s ease;
-    }
-
-    .socials a:hover {
-      color: var(--accent);
-    }
-
-    /* Rechter scroll-kolom */
-    main {
-      padding-bottom: 6rem;
-    }
-
-    @media (min-width: 1024px) {
-      main {
-        width: 56%;
-        padding-top: 6rem;
-      }
-    }
-
-    section {
-      margin-bottom: 5.5rem;
-      scroll-margin-top: 6rem;
-    }
-
-    .section-title-mobile {
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-main);
-      margin-bottom: 1.5rem;
-      position: sticky;
-      top: 0;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(8px);
-      padding: 0.75rem 0;
-      z-index: 20;
-    }
-
-    @media (min-width: 1024px) {
-      .section-title-mobile {
-        display: none;
-      }
-    }
-
-    /* About / Now tekst */
-    .about p + p {
-      margin-top: 1rem;
-    }
-
-    .highlight {
-      color: var(--text-main);
-      font-weight: 500;
-    }
-
-    /* Projectkaarten lijst met groeps-hover zoals v4 */
-    .cards-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    @media (min-width: 1024px) {
-      .cards-list:hover .card {
-        opacity: 0.55;
-      }
-      .cards-list .card:hover {
-        opacity: 1;
-      }
     }
 
     .card {
-      position: relative;
-      display: grid;
-      gap: 1rem;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       padding: 1.25rem;
-      border-radius: 0.65rem;
-      border: 1px solid transparent;
-      transition: all 0.2s ease;
-    }
-
-    @media (min-width: 640px) {
-      .card.has-media {
-        grid-template-columns: 150px 1fr;
-        gap: 1.25rem;
-      }
-    }
-
-    .card:hover {
-      background-color: var(--bg-card);
-      border-color: var(--border-card);
-      box-shadow: 0 10px 30px -15px rgba(2, 12, 27, 0.7);
-    }
-
-    .card-thumb {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      border-radius: 0.4rem;
-      border: 2px solid rgba(226, 232, 240, 0.1);
-      transition: border-color 0.2s ease;
-    }
-
-    .card:hover .card-thumb {
-      border-color: rgba(94, 234, 212, 0.35);
-    }
-
-    .card-meta {
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      margin-bottom: 0.25rem;
-    }
-
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--text-main);
-      line-height: 1.35;
-      transition: color 0.2s ease;
-    }
-
-    .card-title a {
-      color: inherit;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .card:hover .card-title {
-      color: var(--accent);
-    }
-
-    .arrow {
-      display: inline-block;
-      transition: transform 0.2s ease;
-      font-size: 0.95rem;
-    }
-
-    .card:hover .arrow {
-      transform: translate(3px, -3px);
-    }
-
-    .card-desc {
-      margin-top: 0.5rem;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      white-space: pre-line;
-    }
-
-    .tags {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      margin-top: 0.85rem;
-      list-style: none;
+      flex-direction: column;
+      gap: 0.75rem;
     }
 
-    .tags li {
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--accent);
-      background-color: var(--accent-bg);
-      padding: 0.2rem 0.7rem;
-      border-radius: 9999px;
-      line-height: 1.4;
-    }
-
-    /* Workbench grid */
-    .gear-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.85rem;
-    }
-
-    @media (min-width: 640px) {
-      .gear-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .gear-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: 0.6rem;
-      padding: 1rem 1.1rem;
-    }
-
-    .gear-item h3 {
+    .card h2 {
       font-size: 0.9rem;
-      color: var(--text-main);
-      margin-bottom: 0.25rem;
-    }
-
-    .gear-item p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    /* Raw / Endpoints box */
-    .raw-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: 0.65rem;
-      padding: 1.25rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.85rem;
-    }
-
-    .raw-box a {
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
       color: var(--accent);
-      text-decoration: none;
     }
 
-    .raw-box a:hover {
-      text-decoration: underline;
+    .card p {
+      line-height: 1.5;
+      color: var(--text);
     }
 
-    footer {
-      font-size: 0.82rem;
-      color: var(--text-dim);
-      padding-top: 1rem;
-      border-top: 1px solid var(--border-card);
+    .card .muted {
+      color: var(--muted);
+      font-style: italic;
     }
 
-    footer a {
-      color: var(--text-muted);
-      text-decoration: none;
+    .card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 8px;
+      background-color: #0f172a;
     }
 
-    footer a:hover {
-      color: var(--accent);
+    .error {
+      color: #f87171;
+      font-size: 0.9rem;
     }
   </style>
 </head>
 <body>
-  <div class="spotlight" id="spotlight"></div>
-
   <div class="container">
-    <div class="layout">
-      <!-- Linker vaste zijbalk -->
-      <header>
-        <div>
-          <h1>69gg.be</h1>
-          <div class="subtitle">Hardware, PCB Design &amp; Firmware</div>
-          <p class="tagline">
-            Ik ontwerp compacte custom PCB's, schrijf bare-metal firmware en bouw drones, synths &amp; embedded tools.
-          </p>
+    <header>
+      <h1>Random API Feed</h1>
+      <button id="refreshBtn" onclick="loadAll()">↻ Refresh alles</button>
+    </header>
 
-          <!-- Mobiele navigatie -->
-          <div class="mobile-nav">
-            <a href="#about">About</a>
-            <a href="#projects">Projects</a>
-            <a href="#workbench">Workbench</a>
-            <a href="#raw">Raw</a>
-          </div>
+    <div class="grid">
+      <div class="card">
+        <h2>Mop</h2>
+        <div id="joke">Laden...</div>
+      </div>
 
-          <!-- Desktop navigatie -->
-          <nav aria-label="In-page jump links">
-            <ul>
-              <li><a href="#about" class="active"><span class="nav-indicator"></span>About</a></li>
-              <li><a href="#projects"><span class="nav-indicator"></span>Projects</a></li>
-              <li><a href="#workbench"><span class="nav-indicator"></span>Workbench</a></li>
-              <li><a href="#raw"><span class="nav-indicator"></span>Raw &amp; Endpoints</a></li>
-            </ul>
-          </nav>
-        </div>
+      <div class="card">
+        <h2>Advies</h2>
+        <div id="advice">Laden...</div>
+      </div>
 
-        <ul class="socials">
-          <li>
-            <a href="https://github.com/vdztvboven-cpu" target="_blank" rel="noreferrer">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-              GitHub
-            </a>
-          </li>
-          <li>
-            <a href="/admin.html">
-              + Project toevoegen
-            </a>
-          </li>
-        </ul>
-      </header>
+      <div class="card">
+        <h2>Kattenfeit</h2>
+        <div id="catfact">Laden...</div>
+      </div>
 
-      <!-- Rechter scrollende secties -->
-      <main>
-        <!-- ABOUT -->
-        <section id="about" class="about">
-          <div class="section-title-mobile">About</div>
-          <p>
-            Welkom op <span class="highlight">69gg.be</span> — mijn digitale logboek en portfolio voor alles wat met elektronica, microcontrollers en zelfgebouwde hardware te maken heeft.
-          </p>
-          <p>
-            Ik focus vooral op ultra-compacte <span class="highlight">SMD PCB-designs</span> met minimale BOM, RISC-V en USB-microcontrollers (<span class="highlight">CH32V003</span>, <span class="highlight">CH552</span>, <span class="highlight">ESP32-S3</span>), custom ZMK mechanical keyboards, circuit bending en <span class="highlight">5-inch analog FPV freestyle</span> builds.
-          </p>
-        </section>
+      <div class="card">
+        <h2>Nutteloos feit</h2>
+        <div id="useless">Laden...</div>
+      </div>
 
-        <!-- PROJECTS (dynamisch uit projects.json) -->
-        <section id="projects">
-          <div class="section-title-mobile">Projects</div>
-          <div class="cards-list" id="projects-container">
-            <p>Projecten laden...</p>
-          </div>
-        </section>
+      <div class="card">
+        <h2>Willekeurige hond</h2>
+        <div id="dog">Laden...</div>
+      </div>
 
-        <!-- WORKBENCH -->
-        <section id="workbench">
-          <div class="section-title-mobile">Workbench</div>
-          <div class="gear-grid">
-            <div class="gear-item">
-              <h3>PCB &amp; Rework</h3>
-              <p>EasyEDA, LCSC / JLCPCB, hot-air rework station &amp; 180x C-mount microscoop.</p>
-            </div>
-            <div class="gear-item">
-              <h3>Microcontrollers</h3>
-              <p>WCH CH32V003 / CH32X035, CH552P, RP2040-Zero &amp; ESP32-S3.</p>
-            </div>
-            <div class="gear-item">
-              <h3>3D CAD &amp; Print</h3>
-              <p>Autodesk Inventor, FreeCAD &amp; custom 3D-geprinte behuizingen en drone mounts.</p>
-            </div>
-            <div class="gear-item">
-              <h3>OS &amp; Dev</h3>
-              <p>Linux Mint, CachyOS, GitHub Actions &amp; Python / C++ toolchains.</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- RAW / ENDPOINTS -->
-        <section id="raw">
-          <div class="section-title-mobile">Raw &amp; Endpoints</div>
-          <div class="raw-box">
-            <p style="margin-bottom:0.6rem; color: var(--text-main);">Directe raw tekst-endpoints op dit domein:</p>
-            <p>GET <a href="/9">https://69gg.be/9</a> — Raw tekst endpoint</p>
-            <p style="margin-top:0.5rem; color: var(--text-dim); font-size:0.8rem;">
-              Tip: zet een bestand zonder extensie (bv. <code>9</code>) in de root van je GitHub repo om direct pure tekst te serveren.
-            </p>
-          </div>
-        </section>
-
-        <footer>
-          Gebouwd op <a href="https://69gg.be">69gg.be</a> · Gehost via GitHub Pages · <a href="/admin.html">Beheer</a>
-        </footer>
-      </main>
+      <div class="card">
+        <h2>Willekeurige vos</h2>
+        <div id="fox">Laden...</div>
+      </div>
     </div>
   </div>
 
   <script>
-    // 1. Subtiel cursor-spotlight effect zoals bchiang7/v4
-    const spotlight = document.getElementById('spotlight');
-    window.addEventListener('mousemove', (e) => {
-      spotlight.style.background = `radial-gradient(600px at ${e.clientX}px ${e.clientY}px, rgba(29, 78, 216, 0.14), transparent 80%)`;
-    });
+    async function fetchJson(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
 
-    // 2. Actieve navigatielink bij scrollen
-    const sections = document.querySelectorAll('section');
-    const navLinks = document.querySelectorAll('nav a');
+    async function loadJoke() {
+      const el = document.getElementById('joke');
+      el.textContent = 'Laden...';
+      const data = await fetchJson('https://official-joke-api.appspot.com/random_joke');
+      el.innerHTML = `<p>${data.setup}</p><p class="muted" style="margin-top:0.5rem;">${data.punchline}</p>`;
+    }
 
-    window.addEventListener('scroll', () => {
-      let current = '';
-      sections.forEach(sec => {
-        const top = sec.offsetTop - 160;
-        if (window.scrollY >= top) {
-          current = sec.getAttribute('id');
+    async function loadAdvice() {
+      const el = document.getElementById('advice');
+      el.textContent = 'Laden...';
+      // Timestamp voorkomt dat de browser hetzelfde gecachte advies teruggeeft
+      const data = await fetchJson(`https://api.adviceslip.com/advice?t=${Date.now()}`);
+      el.innerHTML = `<p>"${data.slip.advice}"</p>`;
+    }
+
+    async function loadCatFact() {
+      const el = document.getElementById('catfact');
+      el.textContent = 'Laden...';
+      const data = await fetchJson('https://catfact.ninja/fact');
+      el.innerHTML = `<p>${data.fact}</p>`;
+    }
+
+    async function loadUselessFact() {
+      const el = document.getElementById('useless');
+      el.textContent = 'Laden...';
+      const data = await fetchJson(`https://uselessfacts.jsph.pl/api/v2/facts/random?language=en&t=${Date.now()}`);
+      el.innerHTML = `<p>${data.text}</p>`;
+    }
+
+    async function loadDog() {
+      const el = document.getElementById('dog');
+      el.textContent = 'Laden...';
+      const data = await fetchJson('https://dog.ceo/api/breeds/image/random');
+      el.innerHTML = `<img src="${data.message}" alt="Willekeurige hond">`;
+    }
+
+    async function loadFox() {
+      const el = document.getElementById('fox');
+      el.textContent = 'Laden...';
+      const data = await fetchJson('https://randomfox.ca/floof/');
+      el.innerHTML = `<img src="${data.image}" alt="Willekeurige vos">`;
+    }
+
+    async function loadAll() {
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true;
+
+      const tasks = [
+        { id: 'joke', fn: loadJoke },
+        { id: 'advice', fn: loadAdvice },
+        { id: 'catfact', fn: loadCatFact },
+        { id: 'useless', fn: loadUselessFact },
+        { id: 'dog', fn: loadDog },
+        { id: 'fox', fn: loadFox }
+      ];
+
+      const results = await Promise.allSettled(tasks.map(t => t.fn()));
+
+      results.forEach((result, i) => {
+        if (result.status === 'rejected') {
+          document.getElementById(tasks[i].id).innerHTML =
+            `<p class="error">Kon deze API niet laden (${result.reason.message}).</p>`;
         }
       });
 
-      navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href') === '#' + current) {
-          link.classList.add('active');
-        }
-      });
-    });
+      btn.disabled = false;
+    }
 
-    // 3. Projecten laden uit projects.json
-    fetch('projects.json?t=' + Date.now())
-      .then(r => r.json())
-      .then(list => {
-        const container = document.getElementById('projects-container');
-        if (!list.length) {
-          container.innerHTML = '<p>Nog geen projecten toegevoegd. Gebruik <a href="/admin.html" style="color:var(--accent)">/admin.html</a> om je eerste project te plaatsen.</p>';
-          return;
-        }
-
-        container.innerHTML = list.map(p => {
-          // Zet "Hardware / PCB / FPV" om in aparte tags
-          const tags = p.tag
-            ? p.tag.split(/[,/]+/).map(t => t.trim()).filter(Boolean)
-            : [];
-
-          const titleHtml = p.link
-            ? `<a href="${p.link}" target="_blank" rel="noreferrer">${p.title} <span class="arrow">↗</span></a>`
-            : p.title;
-
-          return `
-            <article class="card ${p.image ? 'has-media' : ''}">
-              ${p.image ? `<img class="card-thumb" src="${p.image}" alt="${p.title}" loading="lazy">` : ''}
-              <div>
-                <div class="card-meta">${p.date || ''}</div>
-                <h3 class="card-title">${titleHtml}</h3>
-                <p class="card-desc">${p.description}</p>
-                ${tags.length ? `<ul class="tags">${tags.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
-              </div>
-            </article>
-          `;
-        }).join('');
-      })
-      .catch(() => {
-        document.getElementById('projects-container').innerHTML =
-          '<p>Kon <code>projects.json</code> nog niet vinden. Maak het bestand aan in je repository of voeg een project toe via <a href="/admin.html" style="color:var(--accent)">/admin.html</a>.</p>';
-      });
+    // Meteen laden bij het openen van de pagina
+    loadAll();
   </script>
 </body>
 </html>
